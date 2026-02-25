@@ -60,19 +60,24 @@ function HomePage() {
     margin: "0 auto",
   };
 
-  // Theme-aware tokens (work in light + dark Telegram themes)
+  // Theme tokens (pure Telegram variables, stable in light + dark)
   const bg = "var(--tgui--bg_color, #fff)";
   const text = "var(--tgui--text_color, #000)";
-  const subtext = "var(--tgui--hint_color, rgba(0,0,0,0.55))";
-  const cardBg = "var(--tgui--secondary_bg_color, rgba(0,0,0,0.04))";
-  const cardBorder = "1px solid var(--tgui--separator_color, rgba(0,0,0,0.12))";
-  const fixedBarBg = "color-mix(in srgb, var(--tgui--bg_color, #fff) 92%, transparent)";
+  const hint = "var(--tgui--hint_color, rgba(0,0,0,0.55))";
+  const secondaryBg = "var(--tgui--secondary_bg_color, rgba(0,0,0,0.04))";
+  const tertiaryBg = "var(--tgui--tertiary_bg_color, rgba(0,0,0,0.06))";
+  const separator = "var(--tgui--separator_color, rgba(0,0,0,0.12))";
+  const accent = "var(--tgui--accent_color, #2AABEE)";
 
-  // Layout polish
+  const cardBg = "var(--tgui--card_bg_color, var(--tgui--bg_color, #fff))";
+  const cardBorder = `1px solid ${separator}`;
+
+  // Bottom bar: solid background + subtle shadow (works in dark)
+  const fixedBarBg = bg;
+
+  // Layout
   const radiusXL = 22;
   const radiusL = 18;
-  const shadow = "0 10px 30px rgba(0,0,0,0.06)";
-  const shadowDark = "0 10px 30px rgba(0,0,0,0.22)";
 
   // Telegram-style outline icons (currentColor stroke)
   const Icon = useMemo(() => {
@@ -189,9 +194,9 @@ function HomePage() {
   const tilesWrap: CSSProperties = {
     display: "grid",
     gridTemplateColumns: isDesktop
-      ? "repeat(auto-fit, minmax(250px, 1fr))"
+      ? "repeat(auto-fit, minmax(260px, 1fr))"
       : `repeat(${cols}, minmax(0, 1fr))`,
-    gap: isDesktop ? 18 : 12,
+    gap: isDesktop ? 16 : 12,
     marginTop: 14,
   };
 
@@ -199,12 +204,11 @@ function HomePage() {
     width: "100%",
     justifyContent: "flex-start",
     textAlign: "left",
-    padding: isDesktop ? "22px 20px" : "14px 14px",
+    padding: isDesktop ? "20px 18px" : "14px 14px",
     borderRadius: radiusXL,
-    minHeight: isDesktop ? 92 : 74,
+    minHeight: isDesktop ? 88 : 72,
     background: cardBg,
     border: cardBorder,
-    boxShadow: `color-mix(in srgb, ${text} 8%, transparent) 0 0 0 0`,
   };
 
   const tileContent: CSSProperties = {
@@ -233,7 +237,7 @@ function HomePage() {
 
   const tileSub: CSSProperties = {
     opacity: 0.85,
-    color: subtext,
+    color: hint,
     fontSize: 12.5,
     lineHeight: "16px",
     whiteSpace: "nowrap",
@@ -241,19 +245,6 @@ function HomePage() {
     textOverflow: "ellipsis",
   };
 
-  const Card = (p: { children: React.ReactNode; style?: CSSProperties }) => (
-    <div
-      style={{
-        padding: isDesktop ? 14 : 12,
-        borderRadius: radiusXL,
-        background: cardBg,
-        border: cardBorder,
-        ...(p.style || {}),
-      }}
-    >
-      {p.children}
-    </div>
-  );
 
   const RowButton = (p: {
     icon: JSX.Element;
@@ -273,6 +264,7 @@ function HomePage() {
         padding: isDesktop ? "16px 16px" : "14px 14px",
         background: p.mode === "filled" ? undefined : cardBg,
         border: p.mode === "filled" ? undefined : cardBorder,
+        color: text,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
@@ -283,7 +275,7 @@ function HomePage() {
           <div style={{ fontWeight: 800, lineHeight: "20px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {p.title}
           </div>
-          <div style={{ color: subtext, fontSize: 12.5, lineHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <div style={{ color: hint, fontSize: 12.5, lineHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {p.sub}
           </div>
         </div>
@@ -318,8 +310,9 @@ function HomePage() {
             borderRadius: 14,
             display: "grid",
             placeItems: "center",
-            background: "color-mix(in srgb, var(--tgui--accent_color, #2AABEE) 10%, transparent)",
-            border: "1px solid color-mix(in srgb, var(--tgui--accent_color, #2AABEE) 22%, transparent)",
+            background: tertiaryBg,
+            border: `1px solid ${separator}`,
+            color: accent,
             opacity: p.disabled ? 0.45 : 1,
             flex: "0 0 auto",
           }}
@@ -338,16 +331,16 @@ function HomePage() {
     <>
       <div style={containerStyle}>
         <div style={innerStyle}>
-          <div style={{ marginBottom: 18 }}>
+          <div style={{ marginBottom: 14 }}>
             <div
               style={{
                 display: "flex",
-                alignItems: "baseline",
+                alignItems: "center",
                 justifyContent: "space-between",
                 gap: 12,
               }}
             >
-              <div>
+              <div style={{ display: "grid", gap: 2 }}>
                 <div
                   style={{
                     fontWeight: 950,
@@ -358,35 +351,38 @@ function HomePage() {
                 >
                   Plato
                 </div>
-                <div style={{ color: subtext, fontSize: 13, lineHeight: "16px", marginTop: 2 }}>
-                  Поиск и учёт хранения: ячейка · стеллаж · штрих/QR
+                <div style={{ color: hint, fontSize: 12.5, lineHeight: "16px" }}>
+                  Склад · поиск · сборка
                 </div>
               </div>
 
               {isDesktop && (
-                <Button
-                  size="s"
-                  mode="gray"
-                  disabled
-                  style={{
-                    borderRadius: 999,
-                    padding: "0 12px",
-                    height: 32,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    opacity: 0.9,
-                  }}
-                >
-                  Dashboard
-                </Button>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <Button
+                    size="s"
+                    mode="bezeled"
+                    onClick={() => nav("/search")}
+                    style={{ borderRadius: 999, height: 32 }}
+                  >
+                    Поиск
+                  </Button>
+                  <Button
+                    size="s"
+                    mode="bezeled"
+                    onClick={() => nav("/picker")}
+                    style={{ borderRadius: 999, height: 32 }}
+                  >
+                    Сборка
+                  </Button>
+                </div>
               )}
             </div>
           </div>
           {isMobile && (
             <div style={{ marginBottom: 12 }}>
               <Banner
-                header="Ограничение мобильной версии"
-                subheader="Печать QR/штрих‑этикеток доступна только на ПК. Остальные функции работают."
+                header="Печать — только на ПК"
+                subheader="На телефоне доступен поиск и сканирование."
               />
             </div>
           )}
@@ -474,12 +470,6 @@ function HomePage() {
                   }
                 />
               </List>
-
-              {isDesktop && (
-                <div style={{ opacity: 0.6, fontSize: 13, lineHeight: "16px" }}>
-                  Enter — выполнить поиск. Быстрые действия справа.
-                </div>
-              )}
             </div>
           </Section>
 
@@ -577,27 +567,6 @@ function HomePage() {
                     />
                   </div>
                 </Section>
-
-                <Section header="Системное">
-                  <div
-                    style={{
-                      padding: 12,
-                      borderRadius: radiusXL,
-                      background: cardBg,
-                      border: cardBorder,
-                      boxShadow: `color-mix(in srgb, ${text} 16%, transparent) 0 8px 24px` as any,
-                    }}
-                  >
-                    <List>
-                      <Cell subtitle="После подключения БД появятся последние операции">
-                        Последние действия
-                      </Cell>
-                      <Cell subtitle="Будут метрики по поиску/сканам/успехам">
-                        Статистика
-                      </Cell>
-                    </List>
-                  </div>
-                </Section>
               </div>
             </div>
           ) : (
@@ -671,10 +640,8 @@ function HomePage() {
             padding: 12,
             paddingBottom: "calc(12px + env(safe-area-inset-bottom))",
             background: fixedBarBg,
-            borderTop: cardBorder,
-            backdropFilter: "saturate(180%) blur(14px)",
-            borderRadius: 18,
-            boxShadow: "0 -10px 30px rgba(0,0,0,0.12)",
+            borderTop: `1px solid ${separator}`,
+            boxShadow: "0 -12px 30px rgba(0,0,0,0.18)",
           }}
         >
           <div style={{ maxWidth: isDesktop ? 1120 : 960, margin: "0 auto" }}>
@@ -722,7 +689,7 @@ function HomePage() {
                   border: cardBorder,
                   borderRadius: 16,
                   opacity: 1,
-                  color: "var(--tgui--text_color, #000)",
+                  color: text,
                 }}
                 onClick={() => {
                   // TODO: открыть сканер штрихкода
