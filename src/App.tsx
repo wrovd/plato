@@ -60,6 +60,20 @@ function HomePage() {
     margin: "0 auto",
   };
 
+  // Theme-aware tokens (work in light + dark Telegram themes)
+  const bg = "var(--tgui--bg_color, #fff)";
+  const text = "var(--tgui--text_color, #000)";
+  const subtext = "var(--tgui--hint_color, rgba(0,0,0,0.55))";
+  const cardBg = "var(--tgui--secondary_bg_color, rgba(0,0,0,0.04))";
+  const cardBorder = "1px solid var(--tgui--separator_color, rgba(0,0,0,0.12))";
+  const fixedBarBg = "color-mix(in srgb, var(--tgui--bg_color, #fff) 92%, transparent)";
+
+  // Layout polish
+  const radiusXL = 22;
+  const radiusL = 18;
+  const shadow = "0 10px 30px rgba(0,0,0,0.06)";
+  const shadowDark = "0 10px 30px rgba(0,0,0,0.22)";
+
   // Telegram-style outline icons (currentColor stroke)
   const Icon = useMemo(() => {
     const base = (d: JSX.Element) => (
@@ -175,9 +189,9 @@ function HomePage() {
   const tilesWrap: CSSProperties = {
     display: "grid",
     gridTemplateColumns: isDesktop
-      ? "repeat(auto-fit, minmax(230px, 1fr))"
+      ? "repeat(auto-fit, minmax(250px, 1fr))"
       : `repeat(${cols}, minmax(0, 1fr))`,
-    gap: isDesktop ? 16 : 12,
+    gap: isDesktop ? 18 : 12,
     marginTop: 14,
   };
 
@@ -185,9 +199,12 @@ function HomePage() {
     width: "100%",
     justifyContent: "flex-start",
     textAlign: "left",
-    padding: isDesktop ? "20px 20px" : "14px 14px",
-    borderRadius: 20,
-    minHeight: isDesktop ? 84 : 72,
+    padding: isDesktop ? "22px 20px" : "14px 14px",
+    borderRadius: radiusXL,
+    minHeight: isDesktop ? 92 : 74,
+    background: cardBg,
+    border: cardBorder,
+    boxShadow: `color-mix(in srgb, ${text} 8%, transparent) 0 0 0 0`,
   };
 
   const tileContent: CSSProperties = {
@@ -195,16 +212,17 @@ function HomePage() {
     gap: 14,
     alignItems: "center",
     width: "100%",
+    minWidth: 0,
   };
 
   const tileText: CSSProperties = {
     display: "grid",
-    gap: 4,
+    gap: 5,
     minWidth: 0,
   };
 
   const tileTitle: CSSProperties = {
-    fontWeight: 800,
+    fontWeight: 850,
     lineHeight: "20px",
     fontSize: 15,
     letterSpacing: "-0.01em",
@@ -214,13 +232,64 @@ function HomePage() {
   };
 
   const tileSub: CSSProperties = {
-    opacity: 0.62,
+    opacity: 0.85,
+    color: subtext,
     fontSize: 12.5,
     lineHeight: "16px",
     whiteSpace: "nowrap",
     overflow: "hidden",
     textOverflow: "ellipsis",
   };
+
+  const Card = (p: { children: React.ReactNode; style?: CSSProperties }) => (
+    <div
+      style={{
+        padding: isDesktop ? 14 : 12,
+        borderRadius: radiusXL,
+        background: cardBg,
+        border: cardBorder,
+        ...(p.style || {}),
+      }}
+    >
+      {p.children}
+    </div>
+  );
+
+  const RowButton = (p: {
+    icon: JSX.Element;
+    title: string;
+    sub: string;
+    mode?: "filled" | "bezeled";
+    onClick: () => void;
+  }) => (
+    <Button
+      mode={p.mode || "bezeled"}
+      size="l"
+      onClick={p.onClick}
+      style={{
+        borderRadius: radiusL,
+        justifyContent: "flex-start",
+        textAlign: "left",
+        padding: isDesktop ? "16px 16px" : "14px 14px",
+        background: p.mode === "filled" ? undefined : cardBg,
+        border: p.mode === "filled" ? undefined : cardBorder,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+        <span style={{ display: "grid", placeItems: "center", opacity: 0.95 }}>
+          {p.icon}
+        </span>
+        <div style={{ display: "grid", gap: 3, minWidth: 0 }}>
+          <div style={{ fontWeight: 800, lineHeight: "20px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {p.title}
+          </div>
+          <div style={{ color: subtext, fontSize: 12.5, lineHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {p.sub}
+          </div>
+        </div>
+      </div>
+    </Button>
+  );
 
   const Tile = (p: {
     title: string;
@@ -244,14 +313,14 @@ function HomePage() {
       <div style={tileContent}>
         <div
           style={{
-            width: isDesktop ? 40 : 38,
-            height: isDesktop ? 40 : 38,
+            width: isDesktop ? 42 : 38,
+            height: isDesktop ? 42 : 38,
             borderRadius: 14,
             display: "grid",
             placeItems: "center",
-            background: "var(--tgui--secondary_bg_color, rgba(0,0,0,0.04))",
-            border: "1px solid rgba(0,0,0,0.06)",
-            opacity: p.disabled ? 0.5 : 0.95,
+            background: "color-mix(in srgb, var(--tgui--accent_color, #2AABEE) 10%, transparent)",
+            border: "1px solid color-mix(in srgb, var(--tgui--accent_color, #2AABEE) 22%, transparent)",
+            opacity: p.disabled ? 0.45 : 1,
             flex: "0 0 auto",
           }}
         >
@@ -281,15 +350,15 @@ function HomePage() {
               <div>
                 <div
                   style={{
-                    fontWeight: 900,
-                    fontSize: 26,
-                    lineHeight: "30px",
-                    letterSpacing: "-0.02em",
+                    fontWeight: 950,
+                    fontSize: isDesktop ? 28 : 26,
+                    lineHeight: "32px",
+                    letterSpacing: "-0.03em",
                   }}
                 >
                   Plato
                 </div>
-                <div style={{ opacity: 0.62, fontSize: 13, lineHeight: "16px" }}>
+                <div style={{ color: subtext, fontSize: 13, lineHeight: "16px", marginTop: 2 }}>
                   Поиск и учёт хранения: ячейка · стеллаж · штрих/QR
                 </div>
               </div>
@@ -484,102 +553,28 @@ function HomePage() {
               {/* RIGHT: quick actions + placeholders */}
               <div style={{ display: "grid", gap: 16 }}>
                 <Section header="Быстрые действия">
-                  <div style={{ display: "grid", gap: 10 }}>
-                    <Button
+                  <div style={{ display: "grid", gap: 12 }}>
+                    <RowButton
                       mode="filled"
-                      size="l"
+                      icon={<Icon.Search />}
+                      title="Открыть поиск"
+                      sub="Код · название · ячейка · стеллаж"
                       onClick={() => nav("/search")}
-                      style={{
-                        borderRadius: 16,
-                        justifyContent: "flex-start",
-                        textAlign: "left",
-                        padding: "16px 16px",
-                      }}
-                    >
-                      <div
-                        style={{ display: "flex", alignItems: "center", gap: 10 }}
-                      >
-                        <Icon.Search />
-                        <div style={{ display: "grid", gap: 2 }}>
-                          <div style={{ fontWeight: 700, lineHeight: "20px" }}>
-                            Открыть поиск
-                          </div>
-                          <div
-                            style={{
-                              opacity: 0.65,
-                              fontSize: 13,
-                              lineHeight: "16px",
-                            }}
-                          >
-                            Код · название · ячейка · стеллаж
-                          </div>
-                        </div>
-                      </div>
-                    </Button>
+                    />
 
-                    <Button
-                      mode="bezeled"
-                      size="l"
+                    <RowButton
+                      icon={<Icon.Picker />}
+                      title="Режим сборщика"
+                      sub="Сканирование / быстрый режим"
                       onClick={() => nav("/picker")}
-                      style={{
-                        borderRadius: 16,
-                        justifyContent: "flex-start",
-                        textAlign: "left",
-                        padding: "16px 16px",
-                      }}
-                    >
-                      <div
-                        style={{ display: "flex", alignItems: "center", gap: 10 }}
-                      >
-                        <Icon.Picker />
-                        <div style={{ display: "grid", gap: 2 }}>
-                          <div style={{ fontWeight: 700, lineHeight: "20px" }}>
-                            Режим сборщика
-                          </div>
-                          <div
-                            style={{
-                              opacity: 0.65,
-                              fontSize: 13,
-                              lineHeight: "16px",
-                            }}
-                          >
-                            Быстрые операции
-                          </div>
-                        </div>
-                      </div>
-                    </Button>
+                    />
 
-                    <Button
-                      mode="bezeled"
-                      size="l"
+                    <RowButton
+                      icon={<Icon.Print />}
+                      title="Печать этикетки"
+                      sub="4 цифры + штрихкод"
                       onClick={() => nav("/items")}
-                      style={{
-                        borderRadius: 16,
-                        justifyContent: "flex-start",
-                        textAlign: "left",
-                        padding: "16px 16px",
-                      }}
-                    >
-                      <div
-                        style={{ display: "flex", alignItems: "center", gap: 10 }}
-                      >
-                        <Icon.Print />
-                        <div style={{ display: "grid", gap: 2 }}>
-                          <div style={{ fontWeight: 700, lineHeight: "20px" }}>
-                            Печать этикетки
-                          </div>
-                          <div
-                            style={{
-                              opacity: 0.65,
-                              fontSize: 13,
-                              lineHeight: "16px",
-                            }}
-                          >
-                            4 цифры + штрихкод
-                          </div>
-                        </div>
-                      </div>
-                    </Button>
+                    />
                   </div>
                 </Section>
 
@@ -587,9 +582,10 @@ function HomePage() {
                   <div
                     style={{
                       padding: 12,
-                      borderRadius: 18,
-                      background: "var(--tgui--secondary_bg_color, rgba(0,0,0,0.04))",
-                      border: "1px solid rgba(0,0,0,0.06)",
+                      borderRadius: radiusXL,
+                      background: cardBg,
+                      border: cardBorder,
+                      boxShadow: `color-mix(in srgb, ${text} 16%, transparent) 0 8px 24px` as any,
                     }}
                   >
                     <List>
@@ -674,6 +670,11 @@ function HomePage() {
           style={{
             padding: 12,
             paddingBottom: "calc(12px + env(safe-area-inset-bottom))",
+            background: fixedBarBg,
+            borderTop: cardBorder,
+            backdropFilter: "saturate(180%) blur(14px)",
+            borderRadius: 18,
+            boxShadow: "0 -10px 30px rgba(0,0,0,0.12)",
           }}
         >
           <div style={{ maxWidth: isDesktop ? 1120 : 960, margin: "0 auto" }}>
@@ -715,7 +716,14 @@ function HomePage() {
               <Button
                 stretched
                 size="l"
-                mode="gray"
+                mode="bezeled"
+                style={{
+                  background: cardBg,
+                  border: cardBorder,
+                  borderRadius: 16,
+                  opacity: 1,
+                  color: "var(--tgui--text_color, #000)",
+                }}
                 onClick={() => {
                   // TODO: открыть сканер штрихкода
                 }}
