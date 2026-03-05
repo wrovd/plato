@@ -48,32 +48,39 @@ function HomePage() {
 
   const isDesktop = cols >= 3;
 
-  const containerStyle: CSSProperties = {
-    padding: isDesktop ? 28 : 16,
-    paddingTop: isDesktop ? 26 : 16,
-    // Bottom bar is mobile-only; keep extra padding only on mobile
-    paddingBottom: isMobile ? 116 : 34,
-  };
-
-  const innerStyle: CSSProperties = {
-    maxWidth: isDesktop ? 1200 : 960,
-    margin: "0 auto",
-  };
-
-  // Theme tokens (pure Telegram variables, stable in light + dark)
-  const bg = "var(--tgui--bg_color, #fff)";
-  const text = "var(--tgui--text_color, #000)";
+  // Theme tokens (Telegram vars; work in light + dark)
+  const bg = "var(--tgui--bg_color, #ffffff)";
+  const text = "var(--tgui--text_color, #000000)";
   const hint = "var(--tgui--hint_color, rgba(0,0,0,0.55))";
   const secondaryBg = "var(--tgui--secondary_bg_color, rgba(0,0,0,0.04))";
   const tertiaryBg = "var(--tgui--tertiary_bg_color, rgba(0,0,0,0.06))";
   const separator = "var(--tgui--separator_color, rgba(0,0,0,0.12))";
   const accent = "var(--tgui--accent_color, #2AABEE)";
 
-  const cardBg = "var(--tgui--card_bg_color, var(--tgui--bg_color, #fff))";
+  // Card surface: if Telegram doesn't provide card_bg_color, fall back to secondary
+  const cardBg =
+    "var(--tgui--card_bg_color, var(--tgui--secondary_bg_color, rgba(0,0,0,0.04)))";
   const cardBorder = `1px solid ${separator}`;
 
-  // Bottom bar: solid background + subtle shadow (works in dark)
-  const fixedBarBg = bg;
+  // Bottom bar: solid background (opaque in dark)
+  const fixedBarBg = "var(--tgui--bg_color, #ffffff)";
+
+  const containerStyle: CSSProperties = {
+    padding: isDesktop ? 28 : 16,
+    paddingTop: isDesktop ? 26 : 16,
+    // Bottom bar is mobile-only; keep extra padding only on mobile
+    paddingBottom: isMobile ? 116 : 34,
+
+    // Make dark theme actually look correct everywhere
+    minHeight: "100vh",
+    backgroundColor: bg,
+    color: text,
+  };
+
+  const innerStyle: CSSProperties = {
+    maxWidth: isDesktop ? 1200 : 960,
+    margin: "0 auto",
+  };
 
   // Layout
   const radiusXL = 22;
@@ -194,7 +201,7 @@ function HomePage() {
   const tilesWrap: CSSProperties = {
     display: "grid",
     gridTemplateColumns: isDesktop
-      ? "repeat(auto-fit, minmax(260px, 1fr))"
+      ? "repeat(auto-fit, minmax(240px, 1fr))"
       : `repeat(${cols}, minmax(0, 1fr))`,
     gap: isDesktop ? 16 : 12,
     marginTop: 14,
@@ -207,7 +214,7 @@ function HomePage() {
     padding: isDesktop ? "20px 18px" : "14px 14px",
     borderRadius: radiusXL,
     minHeight: isDesktop ? 88 : 72,
-    background: cardBg,
+    backgroundColor: cardBg,
     border: cardBorder,
   };
 
@@ -310,7 +317,7 @@ function HomePage() {
             borderRadius: 14,
             display: "grid",
             placeItems: "center",
-            background: tertiaryBg,
+            backgroundColor: tertiaryBg,
             border: `1px solid ${separator}`,
             color: accent,
             opacity: p.disabled ? 0.45 : 1,
@@ -352,7 +359,7 @@ function HomePage() {
                   Plato
                 </div>
                 <div style={{ color: hint, fontSize: 12.5, lineHeight: "16px" }}>
-                  Склад · поиск · сборка
+                  Склад
                 </div>
               </div>
 
@@ -683,9 +690,9 @@ function HomePage() {
               <Button
                 stretched
                 size="l"
-                mode="bezeled"
+                mode="filled"
                 style={{
-                  background: cardBg,
+                  backgroundColor: cardBg,
                   border: cardBorder,
                   borderRadius: 16,
                   opacity: 1,
